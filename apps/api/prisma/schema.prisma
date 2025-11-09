@@ -1,0 +1,71 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Vendor {
+  id        Int       @id @default(autoincrement())
+  name      String    @unique
+  address   String?
+  taxId     String?
+  createdAt DateTime  @default(now())
+  invoices  Invoice[]
+}
+
+model Customer {
+  id        Int       @id @default(autoincrement())
+  name      String    @unique
+  address   String?
+  createdAt DateTime  @default(now())
+  invoices  Invoice[]
+}
+
+model Invoice {
+  id             Int        @id @default(autoincrement())
+  invoiceNumber  String     @unique
+  vendorId       Int
+  customerId     Int?
+  invoiceDate    DateTime
+  deliveryDate   DateTime?
+  subTotal       Float?
+  totalTax       Float?
+  totalAmount    Float?
+  documentType   String?
+  currencySymbol String?
+  status         String?    @default("processed")
+  createdAt      DateTime   @default(now())
+  customer       Customer?  @relation(fields: [customerId], references: [id])
+  vendor         Vendor     @relation(fields: [vendorId], references: [id])
+  lineItems      LineItem[]
+  payments       Payment[]
+}
+
+model LineItem {
+  id           Int     @id @default(autoincrement())
+  invoiceId    Int
+  description  String?
+  quantity     Float?
+  unitPrice    Float?
+  totalPrice   Float?
+  sachkonto    String?
+  buschluessel String?
+  vatRate      Float?
+  vatAmount    Float?
+  invoice      Invoice @relation(fields: [invoiceId], references: [id])
+}
+
+model Payment {
+  id                Int       @id @default(autoincrement())
+  invoiceId         Int
+  bankAccountNumber String?
+  dueDate           DateTime?
+  paymentTerms      String?
+  netDays           Int?
+  discountPercent   Float?
+  discountedTotal   Float?
+  invoice           Invoice   @relation(fields: [invoiceId], references: [id])
+}
